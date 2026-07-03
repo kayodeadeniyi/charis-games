@@ -7,13 +7,15 @@ import { PEEKABOO_ANIMALS } from '../../components/animals/animalTypes'
 export function PeekabooGame() {
   const [revealed, setRevealed] = useState<Set<number>>(new Set())
   const [animatingId, setAnimatingId] = useState<number | null>(null)
-  const { play, speak } = useAudio()
+  const { play, playAnimal, speak, stopAnimalSounds, stopSpeech } = useAudio()
 
   const toggleFlap = (index: number) => {
     const surprise = PEEKABOO_ANIMALS[index]
     const isRevealed = revealed.has(index)
 
     if (isRevealed) {
+      stopAnimalSounds()
+      stopSpeech()
       setRevealed((prev) => {
         const next = new Set(prev)
         next.delete(index)
@@ -26,7 +28,7 @@ export function PeekabooGame() {
     setRevealed((prev) => new Set(prev).add(index))
     play('peekaboo')
     setTimeout(() => {
-      play(surprise.sound)
+      playAnimal(surprise.id)
       speak(surprise.name)
       setAnimatingId(null)
     }, 280)

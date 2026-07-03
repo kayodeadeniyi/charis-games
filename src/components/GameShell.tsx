@@ -1,16 +1,13 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { HoldToActivate } from './HoldToActivate'
-import { GameSwitcher } from './GameSwitcher'
 import { ParentGateButton } from './ParentPanel'
 import { useAudio } from '../context/AudioContext'
-import { gameRegistry } from '../gameRegistry'
 import type { GameDefinition } from '../types/game'
 
 interface GameShellProps {
   game: GameDefinition
   onExit: () => void
-  onSelectGame: (game: GameDefinition) => void
   onOpenParentPanel: () => void
   children: React.ReactNode
 }
@@ -18,15 +15,18 @@ interface GameShellProps {
 export function GameShell({
   game,
   onExit,
-  onSelectGame,
   onOpenParentPanel,
   children,
 }: GameShellProps) {
-  const { unlock } = useAudio()
+  const { unlock, stopAnimalSounds, stopSpeech } = useAudio()
 
   useEffect(() => {
     unlock()
-  }, [unlock])
+    return () => {
+      stopAnimalSounds()
+      stopSpeech()
+    }
+  }, [unlock, stopAnimalSounds, stopSpeech])
 
   return (
     <motion.div
@@ -49,11 +49,6 @@ export function GameShell({
         <span className="game-shell-title">{game.icon}</span>
         <ParentGateButton onOpen={onOpenParentPanel} className="game-shell-parent-btn" />
       </div>
-      <GameSwitcher
-        games={gameRegistry}
-        activeGameId={game.id}
-        onSelectGame={onSelectGame}
-      />
       <div className="game-shell-content">{children}</div>
     </motion.div>
   )

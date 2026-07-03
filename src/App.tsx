@@ -22,7 +22,6 @@ function AppContent() {
             key={activeGame.id}
             game={activeGame}
             onExit={() => setActiveGame(null)}
-            onSelectGame={setActiveGame}
             onOpenParentPanel={() => setShowParentPanel(true)}
           >
             <activeGame.component />

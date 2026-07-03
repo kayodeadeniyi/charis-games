@@ -5,12 +5,12 @@ import { AnimalIllustration } from '../../components/animals/AnimalIllustration'
 import { ANIMAL_SOUND_ANIMALS } from '../../components/animals/animalTypes'
 
 export function AnimalSoundsGame() {
-  const { play, speak } = useAudio()
+  const { playAnimal, speak } = useAudio()
   const [activeId, setActiveId] = useState<string | null>(null)
 
   const handleTap = (animal: (typeof ANIMAL_SOUND_ANIMALS)[number]) => {
     setActiveId(animal.id)
-    play(animal.sound)
+    playAnimal(animal.id)
     setTimeout(() => speak(animal.name), 120)
     setTimeout(() => setActiveId(null), 900)
   }

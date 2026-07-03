@@ -1,27 +1,13 @@
-type SoundType =
-  | 'pop'
-  | 'chime'
-  | 'whoosh'
-  | 'moo'
-  | 'baa'
-  | 'oink'
-  | 'meow'
-  | 'woof'
-  | 'quack'
-  | 'roar'
-  | 'splat'
-  | 'peekaboo'
-  | 'ribbit'
-  | 'hoot'
-  | 'monkey'
-  | 'growl'
-  | 'squeak'
-  | 'yip'
+import type { AnimalId } from '../components/animals/animalTypes'
+import { ALL_ANIMAL_IDS } from '../components/animals/animalSoundSources'
+
+type SoundType = 'pop' | 'chime' | 'whoosh' | 'splat' | 'peekaboo'
 
 class AudioManagerClass {
   private ctx: AudioContext | null = null
   private unlocked = false
   private preferredVoice: SpeechSynthesisVoice | null = null
+  private sampleCache = new Map<string, HTMLAudioElement>()
 
   unlock() {
     if (this.unlocked && this.ctx) return
@@ -35,6 +21,7 @@ class AudioManagerClass {
     }
     this.unlocked = true
     this.loadVoice()
+    this.preloadAnimalSamples()
   }
 
   private loadVoice() {
@@ -76,51 +63,50 @@ class AudioManagerClass {
       case 'peekaboo':
         this.playPeekaboo(ctx, now)
         break
-      case 'moo':
-        this.playMoo(ctx, now)
-        break
-      case 'baa':
-        this.playBaa(ctx, now)
-        break
-      case 'oink':
-        this.playOink(ctx, now)
-        break
-      case 'meow':
-        this.playMeow(ctx, now)
-        break
-      case 'woof':
-        this.playWoof(ctx, now)
-        break
-      case 'quack':
-        this.playQuack(ctx, now)
-        break
-      case 'roar':
-        this.playRoar(ctx, now)
-        break
-      case 'ribbit':
-        this.playRibbit(ctx, now)
-        break
-      case 'hoot':
-        this.playHoot(ctx, now)
-        break
-      case 'monkey':
-        this.playMonkey(ctx, now)
-        break
-      case 'growl':
-        this.playGrowl(ctx, now)
-        break
-      case 'squeak':
-        this.playSqueak(ctx, now)
-        break
-      case 'yip':
-        this.playYip(ctx, now)
-        break
     }
+  }
+
+  playAnimal(id: AnimalId) {
+    this.stopAnimalSounds()
+    this.playSample(`animals/${id}.mp3`)
+  }
+
+  stopAnimalSounds() {
+    this.sampleCache.forEach((audio) => {
+      audio.pause()
+      audio.currentTime = 0
+    })
+  }
+
+  stopSpeech() {
+    window.speechSynthesis?.cancel()
+  }
+
+  private preloadAnimalSamples() {
+    ALL_ANIMAL_IDS.forEach((id) => {
+      this.getSample(`animals/${id}.mp3`)
+    })
+  }
+
+  private getSample(relativePath: string): HTMLAudioElement {
+    let audio = this.sampleCache.get(relativePath)
+    if (!audio) {
+      audio = new Audio(`${import.meta.env.BASE_URL}sounds/${relativePath}`)
+      audio.preload = 'auto'
+      this.sampleCache.set(relativePath, audio)
+    }
+    return audio
+  }
+
+  private playSample(relativePath: string) {
+    const audio = this.getSample(relativePath)
+    audio.currentTime = 0
+    void audio.play().catch(() => {})
   }
 
   speak(text: string) {
     if (!window.speechSynthesis) return
-    window.speechSynthesis.cancel()
+    this.stopSpeech()
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.rate = 0.78
     utterance.pitch = 1.35
@@ -220,161 +206,6 @@ class AudioManagerClass {
     })
   }
 
-  private playMoo(ctx: AudioContext, now: number) {
-    const osc = ctx.createOscillator()
-    osc.type = 'triangle'
-    osc.frequency.setValueAtTime(190, now)
-    osc.frequency.linearRampToValueAtTime(130, now + 0.55)
-    osc.frequency.linearRampToValueAtTime(110, now + 0.85)
-    this.connectFiltered(ctx, osc, 0.28, now, 0.9, 900)
-    osc.start(now)
-    osc.stop(now + 0.95)
-  }
-
-  private playBaa(ctx: AudioContext, now: number) {
-    ;[0, 0.18, 0.36].forEach((offset) => {
-      const osc = ctx.createOscillator()
-      osc.type = 'sawtooth'
-      osc.frequency.setValueAtTime(380, now + offset)
-      osc.frequency.exponentialRampToValueAtTime(320, now + offset + 0.12)
-      this.connectFiltered(ctx, osc, 0.14, now + offset, 0.14, 1200)
-      osc.start(now + offset)
-      osc.stop(now + offset + 0.16)
-    })
-  }
-
-  private playOink(ctx: AudioContext, now: number) {
-    ;[0, 0.12].forEach((offset) => {
-      const osc = ctx.createOscillator()
-      osc.type = 'square'
-      osc.frequency.setValueAtTime(280, now + offset)
-      osc.frequency.exponentialRampToValueAtTime(180, now + offset + 0.08)
-      this.connectFiltered(ctx, osc, 0.12, now + offset, 0.1, 800)
-      osc.start(now + offset)
-      osc.stop(now + offset + 0.12)
-    })
-  }
-
-  private playMeow(ctx: AudioContext, now: number) {
-    const osc = ctx.createOscillator()
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(420, now)
-    osc.frequency.linearRampToValueAtTime(680, now + 0.18)
-    osc.frequency.linearRampToValueAtTime(520, now + 0.45)
-    this.connectFiltered(ctx, osc, 0.2, now, 0.5, 2800)
-    osc.start(now)
-    osc.stop(now + 0.52)
-  }
-
-  private playWoof(ctx: AudioContext, now: number) {
-    ;[0, 0.14].forEach((offset, i) => {
-      const osc = ctx.createOscillator()
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(i === 0 ? 180 : 140, now + offset)
-      osc.frequency.exponentialRampToValueAtTime(90, now + offset + 0.1)
-      this.connectFiltered(ctx, osc, 0.2, now + offset, 0.12, 700)
-      osc.start(now + offset)
-      osc.stop(now + offset + 0.14)
-    })
-  }
-
-  private playQuack(ctx: AudioContext, now: number) {
-    ;[0, 0.1].forEach((offset) => {
-      const osc = ctx.createOscillator()
-      osc.type = 'square'
-      osc.frequency.setValueAtTime(420, now + offset)
-      osc.frequency.exponentialRampToValueAtTime(280, now + offset + 0.07)
-      this.connectFiltered(ctx, osc, 0.14, now + offset, 0.08, 1500)
-      osc.start(now + offset)
-      osc.stop(now + offset + 0.1)
-    })
-  }
-
-  private playRoar(ctx: AudioContext, now: number) {
-    const osc = ctx.createOscillator()
-    osc.type = 'sawtooth'
-    osc.frequency.setValueAtTime(140, now)
-    osc.frequency.exponentialRampToValueAtTime(70, now + 0.5)
-    this.connectFiltered(ctx, osc, 0.16, now, 0.55, 600)
-
-    const noise = this.createNoise(ctx, 0.45)
-    this.connectFiltered(ctx, noise, 0.08, now, 0.45, 500)
-
-    osc.start(now)
-    osc.stop(now + 0.58)
-    noise.start(now)
-    noise.stop(now + 0.48)
-  }
-
-  private playRibbit(ctx: AudioContext, now: number) {
-    ;[0, 0.16].forEach((offset) => {
-      const osc = ctx.createOscillator()
-      osc.type = 'square'
-      osc.frequency.setValueAtTime(320, now + offset)
-      osc.frequency.exponentialRampToValueAtTime(180, now + offset + 0.08)
-      this.connectFiltered(ctx, osc, 0.15, now + offset, 0.1, 1400)
-      osc.start(now + offset)
-      osc.stop(now + offset + 0.12)
-    })
-  }
-
-  private playHoot(ctx: AudioContext, now: number) {
-    ;[0, 0.35].forEach((offset) => {
-      const osc = ctx.createOscillator()
-      osc.type = 'sine'
-      osc.frequency.setValueAtTime(480, now + offset)
-      osc.frequency.exponentialRampToValueAtTime(360, now + offset + 0.25)
-      this.connectFiltered(ctx, osc, 0.18, now + offset, 0.28, 2000)
-      osc.start(now + offset)
-      osc.stop(now + offset + 0.3)
-    })
-  }
-
-  private playMonkey(ctx: AudioContext, now: number) {
-    ;[0, 0.08, 0.16, 0.28].forEach((offset, i) => {
-      const osc = ctx.createOscillator()
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(500 + i * 40, now + offset)
-      osc.frequency.exponentialRampToValueAtTime(350, now + offset + 0.06)
-      this.connectFiltered(ctx, osc, 0.14, now + offset, 0.08, 2500)
-      osc.start(now + offset)
-      osc.stop(now + offset + 0.1)
-    })
-  }
-
-  private playGrowl(ctx: AudioContext, now: number) {
-    const osc = ctx.createOscillator()
-    osc.type = 'triangle'
-    osc.frequency.setValueAtTime(110, now)
-    osc.frequency.exponentialRampToValueAtTime(70, now + 0.35)
-    this.connectFiltered(ctx, osc, 0.14, now, 0.38, 500)
-    osc.start(now)
-    osc.stop(now + 0.4)
-  }
-
-  private playSqueak(ctx: AudioContext, now: number) {
-    const osc = ctx.createOscillator()
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(880, now)
-    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.08)
-    osc.frequency.exponentialRampToValueAtTime(700, now + 0.2)
-    this.connectFiltered(ctx, osc, 0.16, now, 0.22, 3500)
-    osc.start(now)
-    osc.stop(now + 0.24)
-  }
-
-  private playYip(ctx: AudioContext, now: number) {
-    ;[0, 0.1, 0.2].forEach((offset, i) => {
-      const osc = ctx.createOscillator()
-      osc.type = 'triangle'
-      osc.frequency.setValueAtTime(520 - i * 40, now + offset)
-      osc.frequency.exponentialRampToValueAtTime(380, now + offset + 0.06)
-      this.connectFiltered(ctx, osc, 0.13, now + offset, 0.08, 2200)
-      osc.start(now + offset)
-      osc.stop(now + offset + 0.1)
-    })
-  }
-
   private createNoise(ctx: AudioContext, duration: number) {
     const bufferSize = Math.floor(ctx.sampleRate * duration)
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
@@ -390,8 +221,6 @@ class AudioManagerClass {
 
 export const audioManager = new AudioManagerClass()
 
-export type { AnimalSound } from '../components/animals/animalTypes'
-
-export function playAnimalSound(sound: import('../components/animals/animalTypes').AnimalSound) {
-  audioManager.play(sound)
+export function playAnimalSound(id: AnimalId) {
+  audioManager.playAnimal(id)
 }

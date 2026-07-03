@@ -171,47 +171,6 @@ button {
   min-height: 0;
 }
 
-/* ── Game Switcher ── */
-
-.game-switcher {
-  display: flex;
-  gap: 8px;
-  padding: 8px 12px;
-  overflow-x: auto;
-  flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.85);
-  border-bottom: 1px solid rgba(108, 92, 231, 0.12);
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-
-.game-switcher::-webkit-scrollbar {
-  display: none;
-}
-
-.game-switcher-btn {
-  flex: 0 0 auto;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  touch-action: manipulation;
-}
-
-.game-switcher-btn.active {
-  box-shadow: 0 0 0 3px var(--color-primary);
-  background: #ede7ff;
-}
-
-.game-switcher-icon {
-  font-size: 1.6rem;
-  line-height: 1;
-}
-
 /* ── Hold Button ── */
 
 .hold-button {
@@ -624,7 +583,7 @@ button {
   justify-content: center;
   box-shadow: var(--shadow-soft);
   min-height: 110px;
-  padding: 8px;
+  padding: 6px;
   overflow: hidden;
   transition: box-shadow 0.2s;
 }
@@ -633,72 +592,31 @@ button {
   box-shadow: 0 12px 28px rgba(108, 92, 231, 0.25);
 }
 
-.animal-art {
-  width: 78%;
-  height: 78%;
-  overflow: visible;
+.animal-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: calc(var(--radius-lg) - 6px);
+  pointer-events: none;
+  user-select: none;
 }
 
-.animal-art .animal-shadow {
-  fill: rgba(0, 0, 0, 0.08);
+.animal-photo.active {
+  animation: animal-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.animal-art.active .animal-head {
-  animation: animal-bob 0.45s ease-in-out;
-}
-
-.animal-art.active .animal-ear {
-  animation: ear-wiggle 0.4s ease-in-out;
-}
-
-.animal-art.active .animal-tail {
-  animation: tail-wag 0.45s ease-in-out;
-}
-
-.animal-art.active .animal-beak {
-  animation: beak-peck 0.35s ease-in-out;
-}
-
-@keyframes animal-bob {
-  0%,
+@keyframes animal-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.18) rotate(-4deg);
+  }
+  65% {
+    transform: scale(1.1) rotate(3deg);
+  }
   100% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes ear-wiggle {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  25% {
-    transform: rotate(-8deg);
-  }
-  75% {
-    transform: rotate(8deg);
-  }
-}
-
-@keyframes tail-wag {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(12deg);
-  }
-}
-
-@keyframes beak-peck {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(3px);
+    transform: scale(1);
   }
 }
 
@@ -881,10 +799,11 @@ button {
 
 .peekaboo-reveal {
   background: white;
-  padding: 10px;
+  padding: 4px;
 }
 
-.peekaboo-reveal .animal-art {
-  width: 88%;
-  height: 88%;
+.peekaboo-reveal .animal-photo {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--radius-lg) - 4px);
 }
